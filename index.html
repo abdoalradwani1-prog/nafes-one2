@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تسجيل المشاركين</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="logo.png" alt="شعار المسابقة">
+  <form class="card" id="f" autocomplete="off">
+    <label for="n">اسم الطالب</label>
+    <input id="n" maxlength="60" required placeholder="الاسم الثلاثي">
+    <label for="c">الفصل</label>
+    <input id="c" maxlength="30" required placeholder="مثال: ٦/١">
+    <button id="b" type="submit">إرسال</button>
+    <div class="msg" id="m" role="status"></div>
+  </form>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+const db=getFirestore(initializeApp(firebaseConfig));
+const f=document.getElementById('f'),m=document.getElementById('m'),b=document.getElementById('b');
+let last=0;
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=n.value.trim().replace(/\s+/g,' '),cls=c.value.trim();
+  if(!name||!cls)return;
+  if(Date.now()-last<5000){m.className='msg bad';m.textContent='انتظر لحظات قبل إرسال آخر';return}
+  b.disabled=true;m.className='msg';m.textContent='جارٍ الإرسال...';
+  try{
+    await addDoc(collection(db,'students'),{name,cls,createdAt:serverTimestamp()});
+    last=Date.now();f.reset();m.className='msg ok';m.textContent='تم تسجيلك بنجاح ✓';
+  }catch(err){m.className='msg bad';m.textContent='تعذّر الإرسال، حاول مرة أخرى'}
+  b.disabled=false;
+});
+</script>
+</body>
+</html>
